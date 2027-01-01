@@ -37,49 +37,65 @@ nav button{flex:1;border:0;border-radius:0;min-height:58px;color:var(--mut)}
 nav button[aria-current=page]{color:var(--acc);font-weight:700;box-shadow:inset 0 3px var(--acc)}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(66px + env(safe-area-inset-bottom,0px));max-width:430px;margin:auto;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;text-align:center}
 #msg:empty{display:none}
+.co,.sub,.duo{display:flex;gap:8px;margin:12px 0}
+.co button,.sub button,.duo>*{flex:1;min-width:0}
+[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}
+.duo{align-items:center;margin:8px 0 0}.duo>span,.duo>b,.duo>label{flex:0 0 auto;margin:0}
+.cal{position:relative;flex:0 0 auto!important;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--card)}
+.cal input{position:absolute;inset:0;opacity:0}
+dialog{width:min(420px,92vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+dialog button{width:100%;margin-top:8px}
+li>div:last-child{text-align:right;flex:0 0 auto}
+[hidden]{display:none!important}
 </style>
 <main>
-<header><h1>DC Entry</h1></header>
+<header><h1 id="h">DC entry</h1></header>
+<section id="work">
+<div class="sub"><button type="button" id="vn">New entry</button><button type="button" id="vr">Records</button></div>
+<form id="f">
+<div class="co" role="group" aria-label="Your company"></div>
+<label for="n" id="nl"></label><input id="n" inputmode="numeric" required>
+<label for="d">Date (dd/mm/yyyy)</label>
+<div class="duo"><input id="d" inputmode="numeric" placeholder="dd/mm/yyyy" required><span class="cal">Calendar<input id="pick" type="date" aria-label="Pick date"></span></div>
+<label for="tm">Time</label>
+<div class="duo"><input id="tm" placeholder="hh:mm" required><select id="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select><button id="now" type="button" style="flex:0">Now</button></div>
+<label for="c">Customer / company name</label><input id="c" autocomplete="off" required><div class="chips" id="cc"></div>
+<label for="p">Product</label><input id="p" autocomplete="off"><div class="chips" id="pc"></div>
+<div id="dcq"><label for="k">Kg</label><input id="k" type="number" inputmode="decimal" step="any" min="0"></div>
+<div id="poq"><label for="a">Packing (number of bags x Kg each)</label><div class="duo"><input id="a" type="number" inputmode="decimal" step="any" min="0" aria-label="Number of bags"><span>x</span><input id="b" type="number" inputmode="decimal" step="any" min="0" aria-label="Kg per bag"><b id="ab">= 0 Kg</b></div></div>
+<button id="more" type="button" style="width:100%;margin-top:8px">Add another product</button>
+<ul id="items"></ul><p id="sumline"></p>
+<label for="r">Remarks</label><input id="r">
+<button class="main" id="save" disabled>Save entry</button>
+<button id="cancel" type="button" style="width:100%;margin-top:8px">Clear form</button>
+<button id="last" type="button" class="main" hidden>Send saved entry</button>
+</form>
+<div id="rec" hidden>
+<select id="fc" aria-label="Your company" style="width:100%"></select>
+<select id="m" aria-label="Month" style="width:100%;margin-top:8px"></select>
+<input id="s" type="search" aria-label="Search" placeholder="Search name, product, number" style="margin-top:8px">
+<div class="row"><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label></div>
+<p id="tot"></p>
+<details><summary>Totals by product</summary><div id="sum"></div></details>
+<div class="row"><button id="xm" type="button">Export shown</button><button id="xa" type="button">Export all</button></div>
+<ul id="list"></ul>
+</div>
+</section>
 <section id="set" hidden>
 <h2>Where your data is saved</h2>
-<p>In this browser’s storage on this phone, in a database named dc-entry. It isn’t a file, so there is no folder to open. Backup makes a file copy, usually found in your Downloads folder.</p>
-<p id="info"></p>
-<p id="loc" style="overflow-wrap:anywhere;white-space:pre-line"></p>
+<p>Inside this browser’s private storage on this phone. It isn’t a file, so there is no folder to open. Tap Backup to get a file copy, usually in Downloads.</p>
+<p id="loc" style="white-space:pre-line;overflow-wrap:anywhere"></p>
 <h2>Options</h2>
 <button id="theme" type="button" style="width:100%;margin-bottom:8px"></button>
 <div class="row"><button id="bk" type="button">Backup</button><button id="rs" type="button">Restore</button></div>
 <input id="file" type="file" accept=".json,application/json" hidden>
 </section>
-<section id="add">
-<form id="f">
-<label for="n">DC number</label><input id="n" inputmode="numeric" required>
-<label for="d">Date and time</label>
-<div class="row"><input id="d" type="datetime-local" required><button id="now" type="button" style="flex:0">Now</button></div>
-<label for="c">Company name</label><input id="c" autocomplete="off" required><div class="chips" id="cc"></div>
-<label for="p">Product</label><input id="p" autocomplete="off"><div class="chips" id="pc"></div>
-<label for="k">Kg</label><input id="k" type="number" inputmode="decimal" step="any" min="0.001">
-<button id="more" type="button" style="width:100%;margin-top:8px">Add another product</button>
-<ul id="items"></ul>
-<label for="r">Remarks</label><input id="r">
-<button class="main" id="save" disabled>Save entry</button>
-<button id="cancel" type="button" style="width:100%;margin-top:8px" hidden>Cancel edit</button>
-</form>
-<div id="sent" hidden><p>Send to customer</p><div class="row"><button id="wa" type="button">WhatsApp</button><button id="wp" type="button">PDF</button></div></div>
-</section>
+<dialog id="dlg"><b>Send to customer</b>
+<button type="button" id="wa">WhatsApp</button><button type="button" id="gm">Gmail</button><button type="button" id="ym">Yahoo Mail</button>
+<p>The three buttons above send text. To attach the PDF, use this and pick the app:</p>
+<button type="button" id="wp">Share or save PDF</button><button type="button" id="cl">Close</button></dialog>
 <p id="msg" role="status">Loading your entries…</p>
-<section id="rec" hidden>
-<h2>Entries</h2>
-<select id="m" aria-label="Month" style="width:100%"></select>
-<input id="s" type="search" aria-label="Search" placeholder="Search company, product, DC" style="margin-top:8px">
-<div class="row"><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label></div>
-<p id="tot"></p>
-<details><summary>Totals by company and product</summary><div id="sum"></div></details>
-<div class="row"><button id="xm" type="button">Export shown</button><button id="xa" type="button">Export all</button></div>
-<h2>Remarks</h2>
-<ul id="rem"></ul>
-</section>
-<nav><button type="button" data-tab="add" aria-current="page">New entry</button><button type="button" data-tab="rec">Records</button><button type="button" data-tab="set">Settings</button></nav>
-<ul id="list"></ul>
+<nav><button type="button" data-tab="dc" aria-current="page">DC entry</button><button type="button" data-tab="po">PO entry</button><button type="button" data-tab="set">Settings</button></nav>
 </main>
 <script>
 const $=id=>document.getElementById(id),R=document.documentElement;
@@ -90,85 +106,147 @@ const label=()=>$("theme").textContent=isDark()?"Light mode":"Dark mode";
 if(ls.get("theme"))R.dataset.theme=ls.get("theme");label();
 $("theme").onclick=()=>{R.dataset.theme=isDark()?"light":"dark";ls.set("theme",R.dataset.theme);label()};
 
-let months={},manual=false,store=null,dl=null,queue=Promise.resolve();
-const tick=()=>{if(!manual)$("d").value=local()};tick();setInterval(tick,10000);
-$("d").oninput=()=>manual=true;
-$("now").onclick=()=>{manual=false;tick()};
-const all=()=>Object.values(months).flatMap(r=>Object.entries(r).map(([id,e])=>({id,...e}))).sort((a,b)=>b.d.localeCompare(a.d));
+const COS=["THIRUMAL ENTERPRISES","RITHIKAAS IMPEX"];
+let months={},store=null,queue=Promise.resolve(),type="dc",view="new",co="",list=[],editing=null,manual=false,typedNo=false,drafts={},hide;
+const say=t=>{$("msg").textContent=t;clearTimeout(hide);hide=setTimeout(()=>$("msg").textContent="",4000)};
+const fail=()=>say("Could not save. Please try again.");
 const el=(t,text)=>{const n=document.createElement(t);if(text!=null)n.textContent=text;return n};
-
-function chips(input,box,key){
-  const q=$(input).value.trim().toLowerCase(),seen=new Map();
+const btn=(text,fn)=>{const b=el("button",text);b.type="button";b.onclick=fn;return b};
+const all=()=>Object.values(months).flatMap(r=>Object.entries(r).map(([id,e])=>({id,...e}))).sort((a,b)=>b.d.localeCompare(a.d));
+const typed=()=>all().filter(e=>(e.type||"dc")===type);
+const items=e=>e.items||[{p:e.p,k:e.k}];
+const kg=l=>+l.reduce((s,e)=>s+e.k,0).toFixed(3);
+const pack=i=>i.a?`${i.a} x ${i.b}`:"";
+const line=i=>`${i.p}: ${i.a?pack(i)+" = ":""}${i.k} Kg`;
+const dmy=d=>d.slice(0,10).split("-").reverse().join("/");
+const t12=d=>{const h=+d.slice(11,13);return `${String(h%12||12).padStart(2,"0")}:${d.slice(14,16)}`};
+const ampm=d=>+d.slice(11,13)<12?"AM":"PM";
+const when=e=>`${dmy(e.d)}, ${t12(e.d)} ${ampm(e.d)}`;
+function setWhen(d){$("d").value=dmy(d);$("tm").value=t12(d);$("ap").value=ampm(d);$("pick").value=d.slice(0,10)}
+function readWhen(){
+  const x=$("d").value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/),y=$("tm").value.trim().match(/^(\d{1,2})[:.](\d{2})$/);
+  if(!x||!y||+y[1]<1||+y[1]>12||+y[2]>59)return null;
+  const p=n=>String(n).padStart(2,"0"),day=`${x[3]}-${p(x[2])}-${p(x[1])}`,test=new Date(day+"T00:00Z");
+  if(isNaN(test)||test.toISOString().slice(0,10)!==day)return null;
+  return `${day}T${p(+y[1]%12+($("ap").value==="PM"?12:0))}:${y[2]}`;
+}
+const tick=()=>{if(!manual)setWhen(local())};
+$("d").oninput=$("tm").oninput=$("ap").onchange=()=>manual=true;
+$("pick").onchange=()=>{if($("pick").value){manual=true;$("d").value=dmy($("pick").value)}};
+$("now").onclick=()=>{manual=false;tick()};
+function nextNo(){if(!editing&&!typedNo)$("n").value=co?String(Math.max(0,...typed().filter(e=>e.co===co).map(e=>parseInt(e.n)||0))+1).padStart(4,"0"):""}
+function setCo(v){co=v;document.querySelectorAll(".co button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===v));nextNo()}
+document.querySelector(".co").append(...COS.map(c=>btn(c,()=>setCo(c))));
+$("fc").append(new Option("Both companies",""),...COS.map(c=>new Option(c,c)));
+$("n").oninput=()=>typedNo=true;
+function chips(id,box,key){
+  const q=$(id).value.trim().toLowerCase(),seen=new Map();
   all().sort((a,b)=>b.t-a.t).flatMap(e=>key==="p"?items(e):[e]).forEach(e=>{const n=e[key].toLowerCase();if(!seen.has(n))seen.set(n,e[key])});
-  const open=document.activeElement===$(input)||$(box).contains(document.activeElement);
-  $(box).replaceChildren(...(open?[...seen]:[]).filter(([n])=>n.includes(q)&&n!==q).map(([,v])=>{
-    const b=el("button",v);b.type="button";b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{$(input).value=v;$(input).blur();b.blur();suggest()};return b}));
+  $(box).replaceChildren(...(document.activeElement===$(id)?[...seen]:[]).filter(([n])=>n.includes(q)&&n!==q).map(([,v])=>{
+    const b=btn(v,()=>{$(id).value=v;$(id).blur();suggest()});b.onpointerdown=b.onmousedown=ev=>ev.preventDefault();return b}));
 }
 const suggest=()=>{chips("c","cc","c");chips("p","pc","p")};
 $("c").oninput=$("p").oninput=$("c").onfocus=$("p").onfocus=suggest;
-$("c").onblur=$("p").onblur=()=>setTimeout(suggest,150);
-
+$("c").onblur=$("p").onblur=()=>setTimeout(suggest,200);
+const product=()=>+((+$("a").value)*(+$("b").value)).toFixed(3);
+$("a").oninput=$("b").oninput=()=>$("ab").textContent=`= ${product()} Kg`;
+function drawItems(){
+  $("items").replaceChildren(...list.map((it,i)=>{const li=el("li",`${i+1}. ${line(it)}`);li.append(btn("Remove",()=>{list.splice(i,1);drawItems()}));return li}));
+  $("sumline").textContent=list.length?`Total: ${kg(list)} Kg`:"";
+}
+const pending=()=>["p","k","a","b"].some(i=>$(i).value.trim());
+function take(){
+  if(!pending())return true;
+  const p=$("p").value.trim(),po=type==="po",k=po?product():+$("k").value;
+  if(!p||!(k>0)||(po&&!(+$("a").value>0))){say(po?"Enter product and both packing numbers.":"Enter both product and Kg.");return false}
+  list.push(po?{p,a:+$("a").value,b:+$("b").value,k}:{p,k});
+  $("p").value=$("k").value=$("a").value=$("b").value="";$("ab").textContent="= 0 Kg";drawItems();return true;
+}
+$("more").onclick=()=>{if(!pending())return say("Enter a product first.");if(take())$("p").focus()};
+function clearForm(){editing=null;typedNo=manual=false;$("f").reset();list=[];setCo("");drawItems();tick();$("ab").textContent="= 0 Kg";$("save").textContent="Save entry";$("last").hidden=true}
+$("cancel").onclick=clearForm;
+const F=["n","d","tm","ap","c","p","k","a","b","r"];
+const snap=()=>({v:F.map(i=>$(i).value),co,list,editing,manual,typedNo,s:$("save").textContent});
+function load(x){clearForm();if(!x)return;({list,editing,manual,typedNo}=x);setCo(x.co);F.forEach((i,j)=>$(i).value=x.v[j]);$("save").textContent=x.s;$("ab").textContent=`= ${product()} Kg`;drawItems();tick();nextNo()}
+function setType(t){if(t===type)return;drafts[type]=snap();type=t;load(drafts[t])}
+function show(){
+  $("h").textContent=type.toUpperCase()+" entry";$("nl").textContent=type.toUpperCase()+" number";
+  $("dcq").hidden=type!=="dc";$("poq").hidden=type!=="po";
+  $("f").hidden=view!=="new";$("rec").hidden=view!=="rec";
+  $("vn").setAttribute("aria-pressed",view==="new");$("vr").setAttribute("aria-pressed",view==="rec");render();
+}
+$("vn").onclick=()=>{view="new";show()};$("vr").onclick=()=>{view="rec";show()};
+const tabs=document.querySelectorAll("nav button");
+tabs.forEach(b=>b.onclick=()=>{
+  const t=b.dataset.tab;tabs.forEach(x=>x===b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
+  $("set").hidden=t!=="set";$("work").hidden=t==="set";
+  if(t==="set")where();else{setType(t);view="new";show()}scrollTo(0,0)});
+async function where(){
+  let size="not available";try{size=((await navigator.storage.estimate()).usage/1024).toFixed(1)+" KB"}catch(e){}
+  $("loc").textContent=`Database: dc-entry (IndexedDB)\nSite: ${location.origin}\nStorage used: ${size}\nEntries: ${all().length}\nLast backup: ${ls.get("dc-backup")||"none recorded"}`;
+}
 const monthName=m=>new Date(m+"-01T00:00").toLocaleString("en-IN",{month:"long",year:"numeric"});
+function shown(){
+  const q=$("s").value.trim().toLowerCase(),a=$("from").value,b=$("to").value,c=$("fc").value;
+  return typed().filter(e=>{const day=e.d.slice(0,10);
+    return (a||b?(!a||day>=a)&&(!b||day<=b):e.d.startsWith($("m").value))&&(!c||!e.co||e.co===c)&&(!q||[e.n,e.c,e.p,e.r].join(" ").toLowerCase().includes(q))});
+}
 function render(){
   const cur=local().slice(0,7),keys=[...new Set([cur,...Object.keys(months)])].sort().reverse(),sel=$("m").value||cur;
-  $("m").replaceChildren(...keys.map(k=>new Option(monthName(k),k)));
-  $("m").value=keys.includes(sel)?sel:cur;
-  const rows=shown();
+  $("m").replaceChildren(...keys.map(k=>new Option(monthName(k),k)));$("m").value=keys.includes(sel)?sel:cur;
+  const rows=shown(),g={};
   $("tot").textContent=rows.length?`${rows.length} entries, ${kg(rows)} Kg`:"No entries found.";
-  $("sum").replaceChildren(...[["c","By company"],["p","By product"]].flatMap(([key,title])=>{
-    const g={};(key==="p"?rows.flatMap(items):rows).forEach(e=>(g[e[key]]=g[e[key]]||[]).push(e));
-    return [el("p",title),...Object.entries(g).map(([name,list])=>el("div",`${name}: ${kg(list)} Kg`))]}));
-  if(!editing&&!typedNo)$("n").value=Math.max(0,...all().map(e=>parseInt(e.n)||0))+1;
+  rows.flatMap(items).forEach(i=>g[i.p]=+((g[i.p]||0)+i.k).toFixed(3));
+  $("sum").replaceChildren(...Object.entries(g).map(([p,k])=>el("div",`${p}: ${k} Kg`)));
   $("list").replaceChildren(...rows.map(e=>{
-    const li=el("li"),a=el("div",e.c),right=el("div"),x=el("button","Delete");
-    a.append(el("small",(e.n?"DC "+e.n+", ":"")+items(e).map(i=>`${i.p} ${i.k} Kg`).join(", ")),el("small",when(e)));
-    if(e.r)a.append(el("small",e.r));
-    const ed=el("button","Edit"),pdf=el("button","PDF"),w=el("button","WhatsApp");w.onclick=()=>send(e);
-    ed.onclick=()=>{editing=e;manual=true;$("p").value=$("k").value="";list=items(e).map(i=>({p:i.p,k:i.k}));drawItems();for(const f of ["n","d","c","r"])$(f).value=e[f]??"";$("save").textContent="Update entry";$("cancel").hidden=false;go("add")};
-    pdf.onclick=()=>challan(e);
-    x.onclick=()=>{if(x.textContent==="Delete"){x.textContent="Confirm delete";return}
-      change(e.d.slice(0,7),r=>delete r[e.id]).then(()=>say("Entry deleted"),fail)};
-    right.style.textAlign="right";right.append(el("b",e.k+" Kg"),el("br"),w,pdf,ed,x);
-    li.append(a,right);return li}));
-  const noted=rows.filter(e=>e.r);
-  $("rem").replaceChildren(...(noted.length?noted.map(e=>{const li=el("li"),a=el("div",e.r);a.append(el("small",[e.n&&"DC "+e.n,e.c,when(e)].filter(Boolean).join(", ")));li.append(a);return li}):[el("li","No remarks yet. Add one on the New entry tab.")]));
-  $("info").textContent=`${all().length} entries saved. Last backup: ${ls.get("dc-backup")||"none recorded"}.`;
-  suggest();
+    const li=el("li"),info=el("div",e.c),right=el("div");
+    info.append(el("small",[e.co||"Company not set",e.n&&type.toUpperCase()+" "+e.n].filter(Boolean).join(", ")),el("small",items(e).map(line).join("; ")),el("small",when(e)));
+    if(e.r)info.append(el("small",e.r));
+    const del=btn("Delete",()=>{if(del.textContent==="Delete")return del.textContent="Confirm delete";change(e.d.slice(0,7),r=>delete r[e.id]).then(()=>say("Entry deleted"),fail)});
+    right.append(el("b",e.k+" Kg"),el("br"),btn("Send",()=>send(e)),btn("Edit",()=>{
+      clearForm();editing=e;manual=true;list=items(e).map(i=>({...i}));setCo(e.co||"");$("n").value=e.n||"";$("c").value=e.c;$("r").value=e.r||"";setWhen(e.d);drawItems();$("save").textContent="Update entry";view="new";show()}),del);
+    li.append(info,right);return li}));
+  nextNo();
 }
-async function where(){
-  let size="not available";
-  try{size=((await navigator.storage.estimate()).usage/1024).toFixed(1)+" KB"}catch(e){}
-  const browser=/SamsungBrowser/.test(navigator.userAgent)?"Samsung Internet":/Edg/.test(navigator.userAgent)?"Edge":/Firefox|FxiOS/.test(navigator.userAgent)?"Firefox":/Chrome|CriOS/.test(navigator.userAgent)?"Chrome or an in-app browser":/Safari/.test(navigator.userAgent)?"Safari":"This app’s browser";
-  $("loc").textContent=`Saved in: ${browser}\nStorage type: IndexedDB\nDatabase: dc-entry, table: months\nSite: ${location.origin}\nStorage used: ${size}`;
+$("fc").onchange=$("m").onchange=$("s").oninput=$("from").onchange=$("to").onchange=render;
+const isPO=e=>e.type==="po";
+const subject=e=>`${isPO(e)?"Purchase order "+(e.n||""):"Delivery challan"} - ${e.co||""}`;
+const message=e=>[e.co,subject(e).split(" - ")[0],"Date: "+when(e),"To: "+e.c,"",...items(e).map((i,x)=>`${x+1}. ${line(i)}`),"","Total: "+e.k+" Kg",...(e.r?["Remarks: "+e.r]:[])].join("\n");
+function mail(e,pkg){
+  const q=`subject=${encodeURIComponent(subject(e))}&body=${encodeURIComponent(message(e))}`;
+  location.href=/Android/i.test(navigator.userAgent)?`intent:?${q}#Intent;scheme=mailto;package=${pkg};end`:"mailto:?"+q;
 }
-const tabs=document.querySelectorAll("nav button");
-function go(name){tabs.forEach(b=>{const on=b.dataset.tab===name;$(b.dataset.tab).hidden=!on;on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});scrollTo(0,0)}
-tabs.forEach(b=>b.onclick=()=>{go(b.dataset.tab);if(b.dataset.tab==="set")where()});
-let editing=null,typedNo=false,list=[];
-const items=e=>e.items||[{p:e.p,k:e.k}];
-function drawItems(){$("items").replaceChildren(...list.map((it,i)=>{const li=el("li",`${it.p}: ${it.k} Kg`),x=el("button","Remove");x.type="button";x.onclick=()=>{list.splice(i,1);drawItems()};li.append(x);return li}))}
-function take(){
-  const p=$("p").value.trim(),k=+$("k").value;
-  if(!p&&!$("k").value)return true;
-  if(!p||!(k>0)){say("Enter both product and Kg.");return false}
-  list.push({p,k});$("p").value=$("k").value="";drawItems();return true;
+function send(e){
+  if(!e.co)return say("Edit this entry and select your company first.");
+  $("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(message(e)),"_blank");
+  $("gm").onclick=()=>mail(e,"com.google.android.gm");
+  $("ym").onclick=()=>mail(e,"com.yahoo.mobile.client.android.mail");
+  $("wp").onclick=()=>pdf(e);$("dlg").showModal();
 }
-$("more").onclick=()=>{if(!$("p").value.trim()&&!$("k").value)return say("Enter a product and Kg first.");if(take())$("p").focus()};
-function message(e){return ["Delivery details","Date: "+when(e),"Company: "+e.c,"",...items(e).map(i=>`${i.p}: ${i.k} Kg`),"","Total: "+e.k+" Kg",...(e.r?["Remarks: "+e.r]:[])].join("\n")}
-const send=e=>window.open("https://wa.me/?text="+encodeURIComponent(message(e)),"_blank");
-function offer(e){$("sent").hidden=false;$("wa").onclick=()=>send(e);$("wp").onclick=()=>challan(e)}
-$("f").addEventListener("input",()=>$("sent").hidden=true);
-const kg=l=>+l.reduce((s,e)=>s+e.k,0).toFixed(3);
-const when=e=>new Date(e.d).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
-function shown(){
-  const q=$("s").value.trim().toLowerCase(),a=$("from").value,b=$("to").value;
-  return all().filter(e=>{const day=e.d.slice(0,10);
-    return (a||b?(!a||day>=a)&&(!b||day<=b):e.d.startsWith($("m").value))&&(!q||[e.n,e.c,e.p,e.r].join(" ").toLowerCase().includes(q))});
+$("cl").onclick=()=>$("dlg").close();
+function pdf(e){
+  if(!window.jspdf)return say("PDF tool did not load.");
+  const doc=new jspdf.jsPDF({format:"a4"}),po=isPO(e);let y=20;
+  doc.setFont("helvetica","bold").setFontSize(18).text(e.co,105,y,{align:"center"});
+  doc.setFontSize(13).text(po?"Purchase Order":"Delivery Challan",105,y+=9,{align:"center"});
+  doc.setFont("helvetica","normal").setFontSize(11);
+  doc.text("To: "+e.c,14,y+=12,{maxWidth:110});doc.text("Date: "+when(e),196,y,{align:"right"});
+  if(po)doc.text("PO No: "+(e.n||"-"),196,y+6,{align:"right"});
+  y+=16;
+  const head=()=>{doc.setFont("helvetica","bold");doc.text("S.No",14,y);doc.text("Product",32,y);if(po)doc.text("Packing",130,y);doc.text("Quantity (Kg)",196,y,{align:"right"});doc.line(14,y+2,196,y+2);doc.setFont("helvetica","normal");y+=9};
+  head();
+  items(e).forEach((i,x)=>{const name=doc.splitTextToSize(i.p,po?90:130);
+    if(y+name.length*6>260){doc.addPage();y=20;head()}
+    doc.text(String(x+1),14,y);doc.text(name,32,y);if(po)doc.text(pack(i)||"-",130,y);doc.text(String(i.k),196,y,{align:"right"});y+=name.length*6+2});
+  doc.line(14,y,196,y);doc.setFont("helvetica","bold").text("Total",32,y+=7);doc.text(e.k+" Kg",196,y,{align:"right"});
+  doc.setFont("helvetica","normal");
+  const note=e.r?doc.splitTextToSize("Remarks: "+e.r,180):[];
+  if(y+note.length*6+45>285){doc.addPage();y=20}
+  if(note.length){doc.text(note,14,y+=10);y+=note.length*6}
+  doc.text("For "+e.co,196,y+=16,{align:"right"});
+  doc.text("Receiver's signature",14,y+=22);doc.text("Authorised signature",196,y,{align:"right"});
+  give(`${po?"PO":"Delivery"}-${e.d.slice(0,10)}.pdf`,doc.output("blob"));
 }
-$("m").onchange=$("s").oninput=$("from").onchange=$("to").onchange=render;
-$("n").oninput=()=>typedNo=true;
-function clearForm(){editing=null;typedNo=false;manual=false;$("f").reset();list=[];drawItems();tick();$("save").textContent="Save entry";$("cancel").hidden=true;render()}
-$("cancel").onclick=clearForm;
 async function give(filename,data){
   const blob=data instanceof Blob?data:new Blob([data]);
   if(filename.endsWith(".pdf")){
@@ -179,17 +257,6 @@ async function give(filename,data){
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   if(filename.startsWith("DC-backup")){ls.set("dc-backup",local().slice(0,10));render()}
   say("File saved to Downloads");
-}
-function challan(e){
-  if(!window.jspdf)return say("PDF tool did not load. Check your connection.");
-  const doc=new jspdf.jsPDF({format:"a5"});
-  doc.setFontSize(18).text("Delivery Challan",14,18);doc.setFontSize(12);
-  let y=32;
-  for(const [h,v] of [["Date",when(e)],["Company",e.c],...items(e).map(i=>[i.p,i.k+" Kg"]),["Total",e.k+" Kg"],["Remarks",e.r]]){
-    if(y>165){doc.addPage();y=20}
-    const lines=doc.splitTextToSize(String(v||"-"),90);doc.text(h,14,y);doc.text(lines,48,y);y+=lines.length*6+4}
-  doc.text("Receiver’s signature",14,y+25);doc.text("Authorised signature",90,y+25);
-  give(`Delivery-${e.d.slice(0,10)}.pdf`,doc.output("blob"));
 }
 $("bk").onclick=()=>give(`DC-backup-${local().slice(0,10)}.json`,JSON.stringify(months));
 $("rs").onclick=()=>$("file").click();
@@ -203,52 +270,52 @@ $("file").onchange=async()=>{
     say("Backup restored");
   }catch(x){say("Could not restore. Choose a DC backup file.")}
 };
-let hide;
-const say=t=>{$("msg").textContent=t;clearTimeout(hide);hide=setTimeout(()=>$("msg").textContent="",4000)};
-const fail=()=>say("Could not save. Check your connection and try again.");
 function change(month,edit){
   const job=queue.then(async()=>{const r={...(months[month]||{})};edit(r);await store(month,r);months[month]=r;render()});
   queue=job.catch(()=>{});return job;
 }
 $("f").onsubmit=async ev=>{
   ev.preventDefault();
-  if(!take())return;
-  if(!list.length)return say("Add at least one product.");
-  const e={n:$("n").value.trim(),d:$("d").value,c:$("c").value.trim(),items:list.slice(),p:list.map(i=>i.p).join(", "),k:kg(list),r:$("r").value.trim(),t:Date.now()};
-  if(!e.c)return say("Enter the company name.");
+  if(!co)return say("Select your company first.");
+  const d=readWhen();if(!d)return say("Check the date (dd/mm/yyyy) and time (hh:mm).");
+  if(!take())return;if(!list.length)return say("Add at least one product.");
+  let n=$("n").value.trim();if(/^\d+$/.test(n))n=n.padStart(4,"0");
+  const e={type,co,n,d,c:$("c").value.trim(),items:list.slice(),p:list.map(i=>i.p).join(", "),k:kg(list),r:$("r").value.trim(),t:Date.now()};
+  if(!e.c)return say("Enter the customer name.");
   $("save").disabled=true;
   try{
-    const old=editing,id=old?old.id:e.t.toString(36)+Math.random().toString(36).slice(2,6),month=e.d.slice(0,7);
-    const twin=all().some(x=>x.id!==id&&x.n===e.n);
+    const old=editing,id=old?old.id:e.t.toString(36)+Math.random().toString(36).slice(2,6),month=d.slice(0,7);
+    const twin=typed().some(x=>x.id!==id&&x.co===co&&x.n===n);
     await change(month,r=>r[id]=e);
     if(old&&old.d.slice(0,7)!==month)await change(old.d.slice(0,7),r=>delete r[id]);
-    clearForm();$("m").value=month;render();offer(e);say(twin?"Saved. Note: this DC number is used on another entry.":"Entry saved");
+    clearForm();$("last").hidden=false;$("last").onclick=()=>send(e);
+    say(twin?"Saved. Note: this number is already used on another entry.":"Entry saved");
   }catch(x){fail()}
   $("save").disabled=false;
 };
 async function exportRows(rows,name){
   if(!rows.length)return say("Nothing to export yet.");
   const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const csv=["DC No,Date,Time,Company,Product,Kg,Remarks",...rows.slice().reverse().flatMap(e=>items(e).map(i=>[q(e.n||""),q(e.d.slice(0,10)),q(e.d.slice(11)),q(e.c),q(i.p),i.k,q(e.r||"")].join(",")))].join("\r\n");
+  const csv=["My company,Number,Date,Time,Customer,S.No,Product,Packing,Kg,Remarks",...rows.slice().reverse().flatMap(e=>items(e).map((i,x)=>[q(e.co||""),q(e.n||""),q(dmy(e.d)),q(t12(e.d)+" "+ampm(e.d)),q(e.c),x+1,q(i.p),q(pack(i)),i.k,q(e.r||"")].join(",")))].join("\r\n");
   give(name,"\ufeff"+csv);
 }
-$("xm").onclick=()=>exportRows(shown(),`DC-${$("from").value||$("to").value?"range":$("m").value}.csv`);
-$("xa").onclick=()=>exportRows(all(),"DC-all.csv");
-
+$("xm").onclick=()=>exportRows(shown(),`${type.toUpperCase()}-${$("from").value||$("to").value?"range":$("m").value}.csv`);
+$("xa").onclick=()=>exportRows(typed(),`${type.toUpperCase()}-all.csv`);
 function ready(t){$("save").disabled=false;say(t||"")}
 const openDB=()=>new Promise((ok,no)=>{const q=indexedDB.open("dc-entry",1);q.onupgradeneeded=()=>q.result.createObjectStore("months");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const run=(idb,mode,fn)=>new Promise((ok,no)=>{const t=idb.transaction("months",mode),out=fn(t.objectStore("months"));t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error)});
 (async()=>{
-  render();
+  clearForm();show();
   try{
     const idb=await openDB();
     const [keys,vals]=await run(idb,"readonly",o=>[o.getAllKeys(),o.getAll()]);
     keys.result.forEach((k,i)=>months[k]=vals.result[i]);
     store=(m,r)=>run(idb,"readwrite",o=>o.put(r,m));
-    render();
+    show();
     ready("Entries are saved on this phone only.");
   }catch(e){say("This browser is blocking storage. Try another browser or turn off private mode.")}
 })();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+setInterval(tick,10000);
 </script>
