@@ -1,0 +1,254 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DC Entry</title>
+<script src="jspdf.js"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#eef0f6;--card:#fff;--ink:#171a2e;--mut:#5d6280;--line:#d5d8e6;--acc:#3a3fb0;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10121f;--card:#1a1d30;--ink:#eceefa;--mut:#9ca1c2;--line:#30344f;--acc:#969bff;--on:#10121f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10121f;--card:#1a1d30;--ink:#eceefa;--mut:#9ca1c2;--line:#30344f;--acc:#969bff;--on:#10121f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+header,.row,li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:24px 0 8px}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-weight:500}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;min-height:46px}
+input{width:100%}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc)}
+.main{width:100%;margin-top:16px;background:var(--acc);color:var(--on);border:0;font-weight:700}
+button:disabled{opacity:.5}
+.chips{max-height:230px;overflow-y:auto;margin-top:4px;background:var(--card);border-radius:10px}
+.chips:not(:empty){border:1px solid var(--line)}
+.chips button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}
+ul{list-style:none;padding:0;margin:8px 0}
+li{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+small{color:var(--mut);display:block}
+li b{white-space:nowrap}
+.row>*{flex:1}
+p{color:var(--mut);margin:8px 0}
+main{padding-bottom:130px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;min-height:58px;color:var(--mut)}
+nav button[aria-current=page]{color:var(--acc);font-weight:700;box-shadow:inset 0 3px var(--acc)}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(66px + env(safe-area-inset-bottom,0px));max-width:430px;margin:auto;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;text-align:center}
+#msg:empty{display:none}
+</style>
+<main>
+<header><h1>DC Entry</h1></header>
+<section id="set" hidden>
+<h2>Where your data is saved</h2>
+<p>In this browser’s storage on this phone, in a database named dc-entry. It isn’t a file, so there is no folder to open. Backup makes a file copy, usually found in your Downloads folder.</p>
+<p id="info"></p>
+<p id="loc" style="overflow-wrap:anywhere;white-space:pre-line"></p>
+<h2>Options</h2>
+<button id="theme" type="button" style="width:100%;margin-bottom:8px"></button>
+<div class="row"><button id="bk" type="button">Backup</button><button id="rs" type="button">Restore</button></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</section>
+<section id="add">
+<form id="f">
+<label for="n">DC number</label><input id="n" inputmode="numeric" required>
+<label for="d">Date and time</label>
+<div class="row"><input id="d" type="datetime-local" required><button id="now" type="button" style="flex:0">Now</button></div>
+<label for="c">Company name</label><input id="c" autocomplete="off" required><div class="chips" id="cc"></div>
+<label for="p">Product</label><input id="p" autocomplete="off"><div class="chips" id="pc"></div>
+<label for="k">Kg</label><input id="k" type="number" inputmode="decimal" step="any" min="0.001">
+<button id="more" type="button" style="width:100%;margin-top:8px">Add another product</button>
+<ul id="items"></ul>
+<label for="r">Remarks</label><input id="r">
+<button class="main" id="save" disabled>Save entry</button>
+<button id="cancel" type="button" style="width:100%;margin-top:8px" hidden>Cancel edit</button>
+</form>
+<div id="sent" hidden><p>Send to customer</p><div class="row"><button id="wa" type="button">WhatsApp</button><button id="wp" type="button">PDF</button></div></div>
+</section>
+<p id="msg" role="status">Loading your entries…</p>
+<section id="rec" hidden>
+<h2>Entries</h2>
+<select id="m" aria-label="Month" style="width:100%"></select>
+<input id="s" type="search" aria-label="Search" placeholder="Search company, product, DC" style="margin-top:8px">
+<div class="row"><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label></div>
+<p id="tot"></p>
+<details><summary>Totals by company and product</summary><div id="sum"></div></details>
+<div class="row"><button id="xm" type="button">Export shown</button><button id="xa" type="button">Export all</button></div>
+<h2>Remarks</h2>
+<ul id="rem"></ul>
+</section>
+<nav><button type="button" data-tab="add" aria-current="page">New entry</button><button type="button" data-tab="rec">Records</button><button type="button" data-tab="set">Settings</button></nav>
+<ul id="list"></ul>
+</main>
+<script>
+const $=id=>document.getElementById(id),R=document.documentElement;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const local=()=>{const t=new Date();return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const isDark=()=>R.dataset.theme?R.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+const label=()=>$("theme").textContent=isDark()?"Light mode":"Dark mode";
+if(ls.get("theme"))R.dataset.theme=ls.get("theme");label();
+$("theme").onclick=()=>{R.dataset.theme=isDark()?"light":"dark";ls.set("theme",R.dataset.theme);label()};
+
+let months={},manual=false,store=null,dl=null,queue=Promise.resolve();
+const tick=()=>{if(!manual)$("d").value=local()};tick();setInterval(tick,10000);
+$("d").oninput=()=>manual=true;
+$("now").onclick=()=>{manual=false;tick()};
+const all=()=>Object.values(months).flatMap(r=>Object.entries(r).map(([id,e])=>({id,...e}))).sort((a,b)=>b.d.localeCompare(a.d));
+const el=(t,text)=>{const n=document.createElement(t);if(text!=null)n.textContent=text;return n};
+
+function chips(input,box,key){
+  const q=$(input).value.trim().toLowerCase(),seen=new Map();
+  all().sort((a,b)=>b.t-a.t).flatMap(e=>key==="p"?items(e):[e]).forEach(e=>{const n=e[key].toLowerCase();if(!seen.has(n))seen.set(n,e[key])});
+  const open=document.activeElement===$(input)||$(box).contains(document.activeElement);
+  $(box).replaceChildren(...(open?[...seen]:[]).filter(([n])=>n.includes(q)&&n!==q).map(([,v])=>{
+    const b=el("button",v);b.type="button";b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{$(input).value=v;$(input).blur();b.blur();suggest()};return b}));
+}
+const suggest=()=>{chips("c","cc","c");chips("p","pc","p")};
+$("c").oninput=$("p").oninput=$("c").onfocus=$("p").onfocus=suggest;
+$("c").onblur=$("p").onblur=()=>setTimeout(suggest,150);
+
+const monthName=m=>new Date(m+"-01T00:00").toLocaleString("en-IN",{month:"long",year:"numeric"});
+function render(){
+  const cur=local().slice(0,7),keys=[...new Set([cur,...Object.keys(months)])].sort().reverse(),sel=$("m").value||cur;
+  $("m").replaceChildren(...keys.map(k=>new Option(monthName(k),k)));
+  $("m").value=keys.includes(sel)?sel:cur;
+  const rows=shown();
+  $("tot").textContent=rows.length?`${rows.length} entries, ${kg(rows)} Kg`:"No entries found.";
+  $("sum").replaceChildren(...[["c","By company"],["p","By product"]].flatMap(([key,title])=>{
+    const g={};(key==="p"?rows.flatMap(items):rows).forEach(e=>(g[e[key]]=g[e[key]]||[]).push(e));
+    return [el("p",title),...Object.entries(g).map(([name,list])=>el("div",`${name}: ${kg(list)} Kg`))]}));
+  if(!editing&&!typedNo)$("n").value=Math.max(0,...all().map(e=>parseInt(e.n)||0))+1;
+  $("list").replaceChildren(...rows.map(e=>{
+    const li=el("li"),a=el("div",e.c),right=el("div"),x=el("button","Delete");
+    a.append(el("small",(e.n?"DC "+e.n+", ":"")+items(e).map(i=>`${i.p} ${i.k} Kg`).join(", ")),el("small",when(e)));
+    if(e.r)a.append(el("small",e.r));
+    const ed=el("button","Edit"),pdf=el("button","PDF"),w=el("button","WhatsApp");w.onclick=()=>send(e);
+    ed.onclick=()=>{editing=e;manual=true;$("p").value=$("k").value="";list=items(e).map(i=>({p:i.p,k:i.k}));drawItems();for(const f of ["n","d","c","r"])$(f).value=e[f]??"";$("save").textContent="Update entry";$("cancel").hidden=false;go("add")};
+    pdf.onclick=()=>challan(e);
+    x.onclick=()=>{if(x.textContent==="Delete"){x.textContent="Confirm delete";return}
+      change(e.d.slice(0,7),r=>delete r[e.id]).then(()=>say("Entry deleted"),fail)};
+    right.style.textAlign="right";right.append(el("b",e.k+" Kg"),el("br"),w,pdf,ed,x);
+    li.append(a,right);return li}));
+  const noted=rows.filter(e=>e.r);
+  $("rem").replaceChildren(...(noted.length?noted.map(e=>{const li=el("li"),a=el("div",e.r);a.append(el("small",[e.n&&"DC "+e.n,e.c,when(e)].filter(Boolean).join(", ")));li.append(a);return li}):[el("li","No remarks yet. Add one on the New entry tab.")]));
+  $("info").textContent=`${all().length} entries saved. Last backup: ${ls.get("dc-backup")||"none recorded"}.`;
+  suggest();
+}
+async function where(){
+  let size="not available";
+  try{size=((await navigator.storage.estimate()).usage/1024).toFixed(1)+" KB"}catch(e){}
+  const browser=/SamsungBrowser/.test(navigator.userAgent)?"Samsung Internet":/Edg/.test(navigator.userAgent)?"Edge":/Firefox|FxiOS/.test(navigator.userAgent)?"Firefox":/Chrome|CriOS/.test(navigator.userAgent)?"Chrome or an in-app browser":/Safari/.test(navigator.userAgent)?"Safari":"This app’s browser";
+  $("loc").textContent=`Saved in: ${browser}\nStorage type: IndexedDB\nDatabase: dc-entry, table: months\nSite: ${location.origin}\nStorage used: ${size}`;
+}
+const tabs=document.querySelectorAll("nav button");
+function go(name){tabs.forEach(b=>{const on=b.dataset.tab===name;$(b.dataset.tab).hidden=!on;on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});scrollTo(0,0)}
+tabs.forEach(b=>b.onclick=()=>{go(b.dataset.tab);if(b.dataset.tab==="set")where()});
+let editing=null,typedNo=false,list=[];
+const items=e=>e.items||[{p:e.p,k:e.k}];
+function drawItems(){$("items").replaceChildren(...list.map((it,i)=>{const li=el("li",`${it.p}: ${it.k} Kg`),x=el("button","Remove");x.type="button";x.onclick=()=>{list.splice(i,1);drawItems()};li.append(x);return li}))}
+function take(){
+  const p=$("p").value.trim(),k=+$("k").value;
+  if(!p&&!$("k").value)return true;
+  if(!p||!(k>0)){say("Enter both product and Kg.");return false}
+  list.push({p,k});$("p").value=$("k").value="";drawItems();return true;
+}
+$("more").onclick=()=>{if(!$("p").value.trim()&&!$("k").value)return say("Enter a product and Kg first.");if(take())$("p").focus()};
+function message(e){return ["Delivery details","Date: "+when(e),"Company: "+e.c,"",...items(e).map(i=>`${i.p}: ${i.k} Kg`),"","Total: "+e.k+" Kg",...(e.r?["Remarks: "+e.r]:[])].join("\n")}
+const send=e=>window.open("https://wa.me/?text="+encodeURIComponent(message(e)),"_blank");
+function offer(e){$("sent").hidden=false;$("wa").onclick=()=>send(e);$("wp").onclick=()=>challan(e)}
+$("f").addEventListener("input",()=>$("sent").hidden=true);
+const kg=l=>+l.reduce((s,e)=>s+e.k,0).toFixed(3);
+const when=e=>new Date(e.d).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+function shown(){
+  const q=$("s").value.trim().toLowerCase(),a=$("from").value,b=$("to").value;
+  return all().filter(e=>{const day=e.d.slice(0,10);
+    return (a||b?(!a||day>=a)&&(!b||day<=b):e.d.startsWith($("m").value))&&(!q||[e.n,e.c,e.p,e.r].join(" ").toLowerCase().includes(q))});
+}
+$("m").onchange=$("s").oninput=$("from").onchange=$("to").onchange=render;
+$("n").oninput=()=>typedNo=true;
+function clearForm(){editing=null;typedNo=false;manual=false;$("f").reset();list=[];drawItems();tick();$("save").textContent="Save entry";$("cancel").hidden=true;render()}
+$("cancel").onclick=clearForm;
+async function give(filename,data){
+  const blob=data instanceof Blob?data:new Blob([data]);
+  if(filename.endsWith(".pdf")){
+    const file=new File([blob],filename,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(x){if(x.name==="AbortError")return}}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  if(filename.startsWith("DC-backup")){ls.set("dc-backup",local().slice(0,10));render()}
+  say("File saved to Downloads");
+}
+function challan(e){
+  if(!window.jspdf)return say("PDF tool did not load. Check your connection.");
+  const doc=new jspdf.jsPDF({format:"a5"});
+  doc.setFontSize(18).text("Delivery Challan",14,18);doc.setFontSize(12);
+  let y=32;
+  for(const [h,v] of [["Date",when(e)],["Company",e.c],...items(e).map(i=>[i.p,i.k+" Kg"]),["Total",e.k+" Kg"],["Remarks",e.r]]){
+    if(y>165){doc.addPage();y=20}
+    const lines=doc.splitTextToSize(String(v||"-"),90);doc.text(h,14,y);doc.text(lines,48,y);y+=lines.length*6+4}
+  doc.text("Receiver’s signature",14,y+25);doc.text("Authorised signature",90,y+25);
+  give(`Delivery-${e.d.slice(0,10)}.pdf`,doc.output("blob"));
+}
+$("bk").onclick=()=>give(`DC-backup-${local().slice(0,10)}.json`,JSON.stringify(months));
+$("rs").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const f=$("file").files[0];$("file").value="";if(!f||!store)return;
+  try{
+    const data=Object.entries(JSON.parse(await f.text()));
+    const good=e=>e&&typeof e.d==="string"&&typeof e.c==="string"&&typeof e.p==="string"&&typeof e.k==="number";
+    if(!data.every(([m,r])=>/^\d{4}-\d{2}$/.test(m)&&Object.values(r).every(good)))throw 1;
+    for(const [m,r] of data)await change(m,cur=>Object.assign(cur,r));
+    say("Backup restored");
+  }catch(x){say("Could not restore. Choose a DC backup file.")}
+};
+let hide;
+const say=t=>{$("msg").textContent=t;clearTimeout(hide);hide=setTimeout(()=>$("msg").textContent="",4000)};
+const fail=()=>say("Could not save. Check your connection and try again.");
+function change(month,edit){
+  const job=queue.then(async()=>{const r={...(months[month]||{})};edit(r);await store(month,r);months[month]=r;render()});
+  queue=job.catch(()=>{});return job;
+}
+$("f").onsubmit=async ev=>{
+  ev.preventDefault();
+  if(!take())return;
+  if(!list.length)return say("Add at least one product.");
+  const e={n:$("n").value.trim(),d:$("d").value,c:$("c").value.trim(),items:list.slice(),p:list.map(i=>i.p).join(", "),k:kg(list),r:$("r").value.trim(),t:Date.now()};
+  if(!e.c)return say("Enter the company name.");
+  $("save").disabled=true;
+  try{
+    const old=editing,id=old?old.id:e.t.toString(36)+Math.random().toString(36).slice(2,6),month=e.d.slice(0,7);
+    const twin=all().some(x=>x.id!==id&&x.n===e.n);
+    await change(month,r=>r[id]=e);
+    if(old&&old.d.slice(0,7)!==month)await change(old.d.slice(0,7),r=>delete r[id]);
+    clearForm();$("m").value=month;render();offer(e);say(twin?"Saved. Note: this DC number is used on another entry.":"Entry saved");
+  }catch(x){fail()}
+  $("save").disabled=false;
+};
+async function exportRows(rows,name){
+  if(!rows.length)return say("Nothing to export yet.");
+  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const csv=["DC No,Date,Time,Company,Product,Kg,Remarks",...rows.slice().reverse().flatMap(e=>items(e).map(i=>[q(e.n||""),q(e.d.slice(0,10)),q(e.d.slice(11)),q(e.c),q(i.p),i.k,q(e.r||"")].join(",")))].join("\r\n");
+  give(name,"\ufeff"+csv);
+}
+$("xm").onclick=()=>exportRows(shown(),`DC-${$("from").value||$("to").value?"range":$("m").value}.csv`);
+$("xa").onclick=()=>exportRows(all(),"DC-all.csv");
+
+function ready(t){$("save").disabled=false;say(t||"")}
+const openDB=()=>new Promise((ok,no)=>{const q=indexedDB.open("dc-entry",1);q.onupgradeneeded=()=>q.result.createObjectStore("months");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const run=(idb,mode,fn)=>new Promise((ok,no)=>{const t=idb.transaction("months",mode),out=fn(t.objectStore("months"));t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error)});
+(async()=>{
+  render();
+  try{
+    const idb=await openDB();
+    const [keys,vals]=await run(idb,"readonly",o=>[o.getAllKeys(),o.getAll()]);
+    keys.result.forEach((k,i)=>months[k]=vals.result[i]);
+    store=(m,r)=>run(idb,"readwrite",o=>o.put(r,m));
+    render();
+    ready("Entries are saved on this phone only.");
+  }catch(e){say("This browser is blocking storage. Try another browser or turn off private mode.")}
+})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
